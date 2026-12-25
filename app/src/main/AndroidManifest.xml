@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <application
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.MyApplication">
+        <activity
+            android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:launchMode="singleTop"
+            android:screenOrientation="sensorLandscape"
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@style/Theme.MyApplication">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <!-- Dedicated deep-link handler for Firebase Email Sign-In Links -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="https"
+                    android:host="ais-pre-3zxs45g7i2qrkioslipwcl-189676745608.asia-east1.run.app"
+                    android:pathPrefix="/email-verify" />
+                <data
+                    android:scheme="https"
+                    android:host="ais-pre-3zxs45g7i2qrkioslipwcl-189676745608.asia-east1.run.app"
+                    android:pathPrefix="/verify" />
+                <data
+                    android:scheme="https"
+                    android:host="ais-dev-3zxs45g7i2qrkioslipwcl-189676745608.asia-east1.run.app"
+                    android:pathPrefix="/email-verify" />
+                <data
+                    android:scheme="https"
+                    android:host="ais-dev-3zxs45g7i2qrkioslipwcl-189676745608.asia-east1.run.app"
+                    android:pathPrefix="/verify" />
+                <data
+                    android:scheme="https"
+                    android:host="gen-lang-client-0268030836.firebaseapp.com"
+                    android:pathPrefix="/__/auth/action" />
+                <data
+                    android:scheme="https"
+                    android:host="gen-lang-client-0268030836.firebaseapp.com"
+                    android:pathPrefix="/verify" />
+            </intent-filter>
+        </activity>
+
+        <service
+            android:name=".live.LiveStreamService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="mediaProjection" />
+    </application>
+
+</manifest>

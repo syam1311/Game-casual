@@ -1,0 +1,502 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidPlayerId(pid) {
+      return pid is string && pid.size() == 8 && pid.matches('^[0-9]{8}$');
+    }
+
+    function allowedSubjects() {
+      return [
+        'matematika', 'ipa', 'ips', 'sejarah_islam', 'sejarah_umum',
+        'pkn', 'bahasa_indonesia', 'bahasa_inggris', 'informatika',
+        'penjaskes', 'seni_budaya', 'alquran_hadits', 'fikih'
+      ];
+    }
+
+    function isValidSubjectList(items) {
+      return items is list &&
+        items.size() >= 2 &&
+        items.size() <= 13 &&
+        items.hasOnly(allowedSubjects());
+    }
+
+    function isValidPastTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        isValidPlayerId(data.playerId) &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 50 &&
+        data.displayNameLower is string && data.displayNameLower.size() >= 1 && data.displayNameLower.size() <= 50 &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 120 &&
+        data.photoUrl is string && data.photoUrl.size() <= 500 &&
+        data.soloPoints is int && data.soloPoints >= 0 && data.soloPoints <= 1000000 &&
+        data.multiplayerPoints is int && data.multiplayerPoints >= 0 && data.multiplayerPoints <= 1000000 &&
+        data.totalPoints is int && data.totalPoints == data.soloPoints + data.multiplayerPoints &&
+        data.soloWins is int && data.soloWins >= 0 && data.soloWins <= 100000 &&
+        data.soloLosses is int && data.soloLosses >= 0 && data.soloLosses <= 100000 &&
+        data.mpWins is int && data.mpWins >= 0 && data.mpWins <= 100000 &&
+        data.mpLosses is int && data.mpLosses >= 0 && data.mpLosses <= 100000 &&
+        data.bestStage is int && data.bestStage >= 0 && data.bestStage <= 500 &&
+        data.totalQuizCorrect is int && data.totalQuizCorrect >= 0 && data.totalQuizCorrect <= 10000000 &&
+        data.totalQuizAnswered is int && data.totalQuizAnswered >= 0 && data.totalQuizAnswered <= 10000000 &&
+        data.totalQuizCorrect <= data.totalQuizAnswered &&
+        data.gold is int && data.gold >= 0 && data.gold <= 100000000 &&
+        data.diamonds is int && data.diamonds >= 0 && data.diamonds <= 10000000 &&
+        data.itemFiftyFifty is int && data.itemFiftyFifty >= 0 && data.itemFiftyFifty <= 5 &&
+        data.itemAiFriend is int && data.itemAiFriend >= 0 && data.itemAiFriend <= 5 &&
+        data.itemAutoAnswer is int && data.itemAutoAnswer >= 0 && data.itemAutoAnswer <= 3 &&
+        data.winnerEffectPermanent is bool &&
+        data.winnerEffectExpiresAtMs is int && data.winnerEffectExpiresAtMs >= 0 &&
+        data.entryEffectPermanent is bool &&
+        data.entryEffectExpiresAtMs is int && data.entryEffectExpiresAtMs >= 0 &&
+        isValidPastTimestamp(data.createdAt) &&
+        isValidPastTimestamp(data.updatedAt);
+    }
+
+    function isValidMatchRecord(data) {
+      return data.mode is string && data.mode in ['solo', 'multiplayer', 'tournament'] &&
+        data.result is string && data.result in ['victory', 'defeat'] &&
+        data.reachedQuestion is int && data.reachedQuestion >= 0 && data.reachedQuestion <= 500 &&
+        data.quizCorrect is int && data.quizCorrect >= 0 && data.quizCorrect <= 500 &&
+        data.quizTotal is int && data.quizTotal >= 1 && data.quizTotal <= 500 &&
+        data.quizCorrect <= data.quizTotal &&
+        data.pointsGained is int && data.pointsGained >= 0 && data.pointsGained <= 5000 &&
+        data.penaltyApplied is int && data.penaltyApplied >= 0 && data.penaltyApplied <= 100 &&
+        data.netPoints is int && data.netPoints >= -100 && data.netPoints <= 5000 &&
+        data.subjectsLabel is string && data.subjectsLabel.size() <= 200 &&
+        data.durationSeconds is int && data.durationSeconds >= 0 && data.durationSeconds <= 14400 &&
+        isValidPastTimestamp(data.createdAt);
+    }
+
+    function isValidLeaderboardEntry(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        isValidPlayerId(data.playerId) &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 50 &&
+        data.displayNameLower is string && data.displayNameLower.size() >= 1 && data.displayNameLower.size() <= 50 &&
+        data.photoUrl is string && data.photoUrl.size() <= 500 &&
+        data.soloPoints is int && data.soloPoints >= 0 && data.soloPoints <= 1000000 &&
+        data.multiplayerPoints is int && data.multiplayerPoints >= 0 && data.multiplayerPoints <= 1000000 &&
+        data.totalPoints is int && data.totalPoints == data.soloPoints + data.multiplayerPoints &&
+        data.soloWins is int && data.soloWins >= 0 && data.soloWins <= 100000 &&
+        data.soloLosses is int && data.soloLosses >= 0 && data.soloLosses <= 100000 &&
+        data.mpWins is int && data.mpWins >= 0 && data.mpWins <= 100000 &&
+        data.mpLosses is int && data.mpLosses >= 0 && data.mpLosses <= 100000 &&
+        data.bestStage is int && data.bestStage >= 0 && data.bestStage <= 500 &&
+        isValidPastTimestamp(data.createdAt) &&
+        isValidPastTimestamp(data.updatedAt);
+    }
+
+    function isValidRoom(data) {
+      return data.roomCode is string && data.roomCode.size() == 6 && data.roomCode.matches('^[A-Z0-9]+$') &&
+        data.hostUid is string && data.hostUid.size() >= 1 && data.hostUid.size() <= 128 &&
+        data.hostName is string && data.hostName.size() >= 1 && data.hostName.size() <= 50 &&
+        data.hostPoints is int && data.hostPoints >= 0 && data.hostPoints <= 2000000 &&
+        isValidSubjectList(data.hostSubjects) &&
+        data.hostScore is int && data.hostScore >= 0 && data.hostScore <= 50000 &&
+        data.hostAnswered is int && data.hostAnswered >= 0 && data.hostAnswered <= data.questionCount &&
+        data.hostCorrect is int && data.hostCorrect >= 0 && data.hostCorrect <= data.hostAnswered &&
+        data.hostHasEntryEffect is bool &&
+        data.hostHasWinnerEffect is bool &&
+        data.guestUid is string && data.guestUid.size() <= 128 &&
+        data.guestName is string && data.guestName.size() <= 50 &&
+        data.guestPoints is int && data.guestPoints >= 0 && data.guestPoints <= 2000000 &&
+        data.guestSubjects is list &&
+        (data.status == 'waiting' || data.guestUid == '' || isValidSubjectList(data.guestSubjects)) &&
+        data.guestScore is int && data.guestScore >= 0 && data.guestScore <= 50000 &&
+        data.guestAnswered is int && data.guestAnswered >= 0 && data.guestAnswered <= data.questionCount &&
+        data.guestCorrect is int && data.guestCorrect >= 0 && data.guestCorrect <= data.guestAnswered &&
+        data.guestHasEntryEffect is bool &&
+        data.guestHasWinnerEffect is bool &&
+        isValidSubjectList(data.activeSubjects) &&
+        data.subjectPoolSource is string && data.subjectPoolSource in ['host', 'guest', 'random'] &&
+        data.questionCount is int && data.questionCount in [5, 10, 15] &&
+        data.questionSeed is int && data.questionSeed >= 0 && data.questionSeed <= 1000000000 &&
+        data.status is string && data.status in ['waiting', 'playing', 'finished'] &&
+        data.winnerUid is string && data.winnerUid.size() <= 128 &&
+        isValidPastTimestamp(data.createdAt) &&
+        isValidPastTimestamp(data.updatedAt);
+    }
+
+    // 1. Private Player Profile (contains email PII — strictly owner-only)
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+        isValidId(userId) &&
+        incoming().keys().hasAll([
+          'userId', 'playerId', 'displayName', 'displayNameLower', 'email', 'photoUrl',
+          'soloPoints', 'multiplayerPoints', 'totalPoints',
+          'soloWins', 'soloLosses', 'mpWins', 'mpLosses',
+          'bestStage', 'totalQuizCorrect', 'totalQuizAnswered',
+          'gold', 'diamonds', 'itemFiftyFifty', 'itemAiFriend', 'itemAutoAnswer',
+          'winnerEffectPermanent', 'winnerEffectExpiresAtMs',
+          'entryEffectPermanent', 'entryEffectExpiresAtMs',
+          'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'playerId', 'displayName', 'displayNameLower', 'email', 'photoUrl',
+          'soloPoints', 'multiplayerPoints', 'totalPoints',
+          'soloWins', 'soloLosses', 'mpWins', 'mpLosses',
+          'bestStage', 'totalQuizCorrect', 'totalQuizAnswered',
+          'gold', 'diamonds', 'itemFiftyFifty', 'itemAiFriend', 'itemAutoAnswer',
+          'winnerEffectPermanent', 'winnerEffectExpiresAtMs',
+          'entryEffectPermanent', 'entryEffectExpiresAtMs',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidUserProfile(incoming(), userId);
+      allow update: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().email == existing().email &&
+        incoming().createdAt == existing().createdAt &&
+        (!('playerId' in existing()) || incoming().playerId == existing().playerId) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'playerId', 'displayName', 'displayNameLower', 'photoUrl',
+          'soloPoints', 'multiplayerPoints', 'totalPoints',
+          'soloWins', 'soloLosses', 'mpWins', 'mpLosses',
+          'bestStage', 'totalQuizCorrect', 'totalQuizAnswered',
+          'gold', 'diamonds', 'itemFiftyFifty', 'itemAiFriend', 'itemAutoAnswer',
+          'winnerEffectPermanent', 'winnerEffectExpiresAtMs',
+          'entryEffectPermanent', 'entryEffectExpiresAtMs',
+          'updatedAt'
+        ]);
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // Match history (immutable)
+      match /matches/{matchId} {
+        allow get: if isOwner(userId) && isValidId(matchId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+          isValidId(matchId) &&
+          incoming().keys().hasAll([
+            'mode', 'result', 'reachedQuestion', 'quizCorrect', 'quizTotal',
+            'pointsGained', 'penaltyApplied', 'netPoints',
+            'subjectsLabel', 'durationSeconds', 'createdAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'mode', 'result', 'reachedQuestion', 'quizCorrect', 'quizTotal',
+            'pointsGained', 'penaltyApplied', 'netPoints',
+            'subjectsLabel', 'durationSeconds', 'createdAt'
+          ]) &&
+          isValidMatchRecord(incoming());
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(matchId);
+      }
+
+      // Owner-only player activity state (level, XP, cosmetics, missions, streak, notifications, medals)
+      match /activity/{docId} {
+        allow get, list: if isOwner(userId) && isValidId(docId);
+        allow create, update: if isOwner(userId) &&
+          docId == 'state' &&
+          incoming().userId == userId &&
+          incoming().level is int && incoming().level >= 1 && incoming().level <= 120 &&
+          incoming().xp is int && incoming().xp >= 0 && incoming().xp <= 1000000 &&
+          incoming().ownedBorders is list && incoming().ownedBorders.size() <= 50 &&
+          incoming().equippedBorderId is string && incoming().equippedBorderId.size() <= 64 &&
+          incoming().ownedNameColors is list && incoming().ownedNameColors.size() <= 50 &&
+          incoming().equippedNameColorId is string && incoming().equippedNameColorId.size() <= 64 &&
+          incoming().ownedNameBgs is list && incoming().ownedNameBgs.size() <= 50 &&
+          incoming().equippedNameBgId is string && incoming().equippedNameBgId.size() <= 64 &&
+          incoming().hasAdventureMedal6 is bool &&
+          incoming().missionDayKey is string && incoming().missionDayKey.size() <= 20 &&
+          incoming().todayCorrect is int && incoming().todayCorrect >= 0 && incoming().todayCorrect <= 100000 &&
+          incoming().todayMatches is int && incoming().todayMatches >= 0 && incoming().todayMatches <= 100000 &&
+          incoming().todayAdvStage is int && incoming().todayAdvStage >= 0 && incoming().todayAdvStage <= 500 &&
+          incoming().claimedMissions is list && incoming().claimedMissions.size() <= 20 &&
+          incoming().streakDay is int && incoming().streakDay >= 0 && incoming().streakDay <= 30 &&
+          incoming().streakLastKey is string && incoming().streakLastKey.size() <= 20 &&
+          incoming().redeemedCodes is list && incoming().redeemedCodes.size() <= 100 &&
+          incoming().tournamentRegisteredWeeks is list && incoming().tournamentRegisteredWeeks.size() <= 100 &&
+          incoming().seenAdventureIds is list && incoming().seenAdventureIds.size() <= 400 &&
+          incoming().notifications is list && incoming().notifications.size() <= 25 &&
+          incoming().hasUnreadNotifications is bool &&
+          isValidPastTimestamp(incoming().updatedAt);
+        allow delete: if isOwner(userId) && isValidId(docId);
+      }
+    }
+
+    // 2. Public Leaderboard (ZERO email/PII; searchable by playerId or exact displayNameLower)
+    match /leaderboard/{userId} {
+      allow get: if isSignedIn() && isValidId(userId);
+      allow list: if isSignedIn() && (
+        resource.data.soloPoints >= 0 ||
+        resource.data.multiplayerPoints >= 0 ||
+        resource.data.totalPoints >= 0
+      );
+      allow create: if isOwner(userId) &&
+        isValidId(userId) &&
+        incoming().keys().hasAll([
+          'userId', 'playerId', 'displayName', 'displayNameLower', 'photoUrl',
+          'soloPoints', 'multiplayerPoints', 'totalPoints',
+          'soloWins', 'soloLosses', 'mpWins', 'mpLosses',
+          'bestStage', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'playerId', 'displayName', 'displayNameLower', 'photoUrl',
+          'soloPoints', 'multiplayerPoints', 'totalPoints',
+          'soloWins', 'soloLosses', 'mpWins', 'mpLosses',
+          'bestStage', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidLeaderboardEntry(incoming(), userId);
+      allow update: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidLeaderboardEntry(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        (!('playerId' in existing()) || incoming().playerId == existing().playerId) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'playerId', 'displayName', 'displayNameLower', 'photoUrl',
+          'soloPoints', 'multiplayerPoints', 'totalPoints',
+          'soloWins', 'soloLosses', 'mpWins', 'mpLosses',
+          'bestStage', 'updatedAt'
+        ]);
+      allow delete: if isOwner(userId) && isValidId(userId);
+    }
+
+    // 3. Bilateral Friendships & Requests (Zero-Trust: only participants can read/delete; target accepts)
+    match /friendships/{pairId} {
+      allow get: if isSignedIn() && (
+        resource == null || request.auth.uid in resource.data.userIds
+      );
+      allow list: if isSignedIn() && request.auth.uid in resource.data.userIds;
+      allow create: if isSignedIn() &&
+        isValidId(pairId) &&
+        incoming().userIds is list &&
+        incoming().userIds.size() == 2 &&
+        incoming().requesterUid == request.auth.uid &&
+        incoming().targetUid != request.auth.uid &&
+        incoming().requesterUid in incoming().userIds &&
+        incoming().targetUid in incoming().userIds &&
+        incoming().status == 'pending' &&
+        incoming().requesterName is string && incoming().requesterName.size() <= 50 &&
+        incoming().targetName is string && incoming().targetName.size() <= 50 &&
+        isValidPastTimestamp(incoming().createdAt) &&
+        isValidPastTimestamp(incoming().updatedAt);
+      allow update: if isSignedIn() &&
+        isValidId(pairId) &&
+        existing().targetUid == request.auth.uid &&
+        existing().status == 'pending' &&
+        incoming().status == 'accepted' &&
+        incoming().userIds == existing().userIds &&
+        incoming().requesterUid == existing().requesterUid &&
+        incoming().targetUid == existing().targetUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) &&
+        isValidPastTimestamp(incoming().updatedAt);
+      allow delete: if isSignedIn() &&
+        isValidId(pairId) &&
+        request.auth.uid in existing().userIds;
+    }
+
+    // 4. Weekly Tournament Rooms & Live Effect Broadcasts
+    match /tournaments/{weekKey} {
+      allow get, list: if isSignedIn() && isValidId(weekKey);
+      allow create: if isSignedIn() &&
+        isValidId(weekKey) &&
+        incoming().weekKey == weekKey &&
+        incoming().questionCount is int && incoming().questionCount in [10, 12, 15] &&
+        incoming().questionSeed is int && incoming().questionSeed >= 0 &&
+        incoming().participantCount is int && incoming().participantCount >= 0 &&
+        incoming().status is string && incoming().status in ['open', 'finished'] &&
+        isValidPastTimestamp(incoming().createdAt) &&
+        isValidPastTimestamp(incoming().updatedAt);
+      allow update: if isSignedIn() &&
+        isValidId(weekKey) &&
+        incoming().weekKey == existing().weekKey &&
+        incoming().questionSeed == existing().questionSeed &&
+        incoming().questionCount == existing().questionCount &&
+        incoming().participantCount is int && incoming().participantCount >= 0 &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['participantCount', 'status', 'updatedAt']) &&
+        isValidPastTimestamp(incoming().updatedAt);
+
+      match /participants/{userId} {
+        allow get, list: if isSignedIn() && isValidId(weekKey);
+        allow create, update: if isOwner(userId) &&
+          isValidId(weekKey) &&
+          isValidId(userId) &&
+          incoming().userId == userId &&
+          isValidPlayerId(incoming().playerId) &&
+          incoming().displayName is string && incoming().displayName.size() >= 1 && incoming().displayName.size() <= 50 &&
+          incoming().photoUrl is string && incoming().photoUrl.size() <= 500 &&
+          incoming().score is int && incoming().score >= 0 && incoming().score <= 10000 &&
+          incoming().answered is int && incoming().answered >= 0 && incoming().answered <= 20 &&
+          incoming().correct is int && incoming().correct >= 0 && incoming().correct <= incoming().answered &&
+          incoming().hasWinnerEffect is bool &&
+          incoming().hasEntryEffect is bool &&
+          incoming().rewardClaimed is bool &&
+          incoming().finished is bool &&
+          isValidPastTimestamp(incoming().updatedAt);
+        allow delete: if isOwner(userId) && isValidId(weekKey) && isValidId(userId);
+      }
+
+      match /events/{eventId} {
+        allow get, list: if isSignedIn() && isValidId(weekKey);
+        allow create: if isSignedIn() &&
+          isValidId(weekKey) &&
+          isValidId(eventId) &&
+          incoming().senderUid == request.auth.uid &&
+          incoming().type is string && incoming().type in ['winner', 'entry'] &&
+          incoming().senderName is string && incoming().senderName.size() >= 1 && incoming().senderName.size() <= 50 &&
+          incoming().senderPhotoUrl is string && incoming().senderPhotoUrl.size() <= 500 &&
+          incoming().roundNumber is int && incoming().roundNumber >= 0 && incoming().roundNumber <= 50 &&
+          isValidPastTimestamp(incoming().createdAt);
+        allow update, delete: if false;
+      }
+    }
+
+    // 5. Multiplayer 1v1 Rooms
+    match /rooms/{roomId} {
+      allow get: if isSignedIn() && isValidId(roomId) && (
+        resource == null ||
+        resource.data.status == 'waiting' ||
+        resource.data.hostUid == request.auth.uid ||
+        resource.data.guestUid == request.auth.uid
+      );
+      allow list: if isSignedIn() && (
+        resource.data.status == 'waiting' ||
+        resource.data.hostUid == request.auth.uid ||
+        resource.data.guestUid == request.auth.uid
+      );
+      allow create: if isSignedIn() &&
+        isValidId(roomId) &&
+        incoming().roomCode == roomId &&
+        incoming().hostUid == request.auth.uid &&
+        incoming().guestUid == '' &&
+        incoming().status == 'waiting' &&
+        incoming().winnerUid == '' &&
+        isValidRoom(incoming());
+      allow update: if isSignedIn() &&
+        isValidId(roomId) &&
+        isValidRoom(incoming()) &&
+        existing().status != 'finished' &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().hostUid == existing().hostUid &&
+        incoming().roomCode == existing().roomCode &&
+        incoming().questionCount == existing().questionCount &&
+        incoming().questionSeed == existing().questionSeed &&
+        (
+          (existing().status == 'waiting' &&
+           existing().hostUid != request.auth.uid &&
+           existing().guestUid == '' &&
+           incoming().guestUid == request.auth.uid &&
+           incoming().guestName.size() >= 1 &&
+           incoming().status == 'playing' &&
+           incoming().winnerUid == '' &&
+           incoming().diff(existing()).affectedKeys().hasOnly([
+             'guestUid', 'guestName', 'guestPoints', 'guestSubjects',
+             'guestHasEntryEffect', 'guestHasWinnerEffect',
+             'activeSubjects', 'subjectPoolSource', 'status', 'updatedAt'
+           ])) ||
+          (existing().status == 'playing' &&
+           existing().hostUid == request.auth.uid &&
+           incoming().activeSubjects == existing().activeSubjects &&
+           incoming().subjectPoolSource == existing().subjectPoolSource &&
+           ((incoming().status == 'playing' && incoming().winnerUid == '') ||
+            (incoming().status == 'finished' &&
+             incoming().winnerUid in [existing().hostUid, existing().guestUid, 'DRAW'])) &&
+           incoming().diff(existing()).affectedKeys().hasOnly([
+             'hostScore', 'hostAnswered', 'hostCorrect',
+             'status', 'winnerUid', 'updatedAt'
+           ])) ||
+          (existing().status == 'playing' &&
+           existing().guestUid == request.auth.uid &&
+           incoming().activeSubjects == existing().activeSubjects &&
+           incoming().subjectPoolSource == existing().subjectPoolSource &&
+           ((incoming().status == 'playing' && incoming().winnerUid == '') ||
+            (incoming().status == 'finished' &&
+             incoming().winnerUid in [existing().hostUid, existing().guestUid, 'DRAW'])) &&
+           incoming().diff(existing()).affectedKeys().hasOnly([
+             'guestScore', 'guestAnswered', 'guestCorrect',
+             'status', 'winnerUid', 'updatedAt'
+           ])) ||
+          (existing().status == 'waiting' &&
+           existing().guestUid == '' &&
+           existing().hostUid == request.auth.uid &&
+           incoming().status == 'finished' &&
+           incoming().winnerUid == '' &&
+           incoming().diff(existing()).affectedKeys().hasOnly([
+             'status', 'updatedAt'
+           ]))
+        );
+      allow delete: if isSignedIn() &&
+        isValidId(roomId) &&
+        resource.data.hostUid == request.auth.uid &&
+        resource.data.status != 'playing';
+    }
+
+    // 6. Global Real-Time Broadcasts (Purchases >= 500D, Level 20–100 Milestones, Level 120 Transenden)
+    match /broadcasts/{broadcastId} {
+      allow get, list: if isSignedIn() && isValidId(broadcastId);
+      allow create: if isSignedIn() &&
+        isValidId(broadcastId) &&
+        incoming().keys().hasAll([
+          'type', 'senderUid', 'senderName', 'senderPhotoUrl',
+          'message', 'itemName', 'diamondPrice', 'level', 'createdAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'type', 'senderUid', 'senderName', 'senderPhotoUrl',
+          'message', 'itemName', 'diamondPrice', 'level', 'createdAt'
+        ]) &&
+        incoming().senderUid == request.auth.uid &&
+        incoming().type is string && incoming().type in ['purchase', 'level_milestone', 'level_120'] &&
+        incoming().senderName is string && incoming().senderName.size() >= 1 && incoming().senderName.size() <= 50 &&
+        incoming().senderPhotoUrl is string && incoming().senderPhotoUrl.size() <= 500 &&
+        incoming().message is string && incoming().message.size() >= 1 && incoming().message.size() <= 220 &&
+        incoming().itemName is string && incoming().itemName.size() <= 80 &&
+        incoming().diamondPrice is int && incoming().diamondPrice >= 0 && incoming().diamondPrice <= 100000 &&
+        incoming().level is int && incoming().level >= 1 && incoming().level <= 120 &&
+        isValidPastTimestamp(incoming().createdAt);
+      allow update, delete: if false;
+    }
+
+    // 7. Active LIVE Player Sessions (Horizontal Live Strip)
+    match /live_sessions/{userId} {
+      allow get, list: if isSignedIn() && isValidId(userId);
+      allow create, update: if isOwner(userId) &&
+        isValidId(userId) &&
+        incoming().keys().hasAll([
+          'userId', 'displayName', 'photoUrl', 'level', 'modeLabel', 'title', 'active', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'displayName', 'photoUrl', 'level', 'modeLabel', 'title', 'active', 'updatedAt'
+        ]) &&
+        incoming().userId == userId &&
+        incoming().displayName is string && incoming().displayName.size() >= 1 && incoming().displayName.size() <= 50 &&
+        incoming().photoUrl is string && incoming().photoUrl.size() <= 500 &&
+        incoming().level is int && incoming().level >= 1 && incoming().level <= 120 &&
+        incoming().modeLabel is string && incoming().modeLabel.size() <= 40 &&
+        incoming().title is string && incoming().title.size() <= 80 &&
+        incoming().active is bool &&
+        isValidPastTimestamp(incoming().updatedAt);
+      allow delete: if isOwner(userId) && isValidId(userId);
+    }
+  }
+}

@@ -1,0 +1,25 @@
+<resources>
+    <string name="app_name">SYNTAK</string>
+    <string name="tagline">Petualangan Kuis Pintar 500 Soal!</string>
+    <string name="btn_sign_in_google">Masuk dengan Google</string>
+    <string name="btn_adventure">ADVENTURE</string>
+    <string name="btn_multiplayer">MULTIPLAYER</string>
+    <string name="tab_home">Main</string>
+    <string name="tab_rank">Ranking</string>
+    <string name="tab_profile">Profil</string>
+    <string name="label_sign_out">Keluar</string>
+    <string name="label_create_room">Buat Room</string>
+    <string name="label_join_room">Gabung</string>
+    <string name="label_waiting_opponent">Menunggu Lawan…</string>
+    <string name="label_cancel_room">Batalkan</string>
+    <string name="label_eliminated">TERELIMINASI!</string>
+    <string name="label_victory">MENANG!</string>
+    <string name="label_defeat">KALAH!</string>
+    <string name="label_restart">MULAI ULANG</string>
+    <string name="label_exit">KELUAR</string>
+    <string name="label_play_again">MAIN LAGI</string>
+    <string name="label_back_lobby">Kembali ke Menu</string>
+    <string name="auth_subtitle">Masuk untuk menyimpan Poin Adventure, Poin Multiplayer, Statistik Menang/Kalah, ID Pemain 8-Digit, dan bersaing di Papan Peringkat!</string>
+    <string name="auth_footer_note">Masuk cepat &amp; aman menggunakan akun Google Anda.</string>
+    <string name="label_toggle_fps">Tampilkan indikator FPS dan Hz</string>
+</resources>

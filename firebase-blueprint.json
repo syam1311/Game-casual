@@ -1,0 +1,17 @@
+{
+  "collections": {
+    "users": {
+      "description": "Private player profile with 8-digit playerId, Google photoUrl, email PII, Adventure/Multiplayer points, and win/loss statistics.",
+      "ownerField": "userId"
+    },
+    "users/{userId}/matches": {
+      "description": "Immutable match history records for Adventure (500-question) and Multiplayer 1v1 duels."
+    },
+    "leaderboard": {
+      "description": "Public zero-PII leaderboard sorted separately by soloPoints (Adventure) and multiplayerPoints."
+    },
+    "rooms": {
+      "description": "Multiplayer 1v1 rooms supporting host/guest subject picks (min 2 or random) with highest-points priority resolution."
+    }
+  }
+}

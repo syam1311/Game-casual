@@ -1,0 +1,6 @@
+{
+  "name": "SYNTAK",
+  "description": "Game edukasi tingkat MTs untuk semua mata pelajaran termasuk Muatan Lokal (Mulok), lengkap dengan mode Solo, Duel Multiplayer real-time, klasemen cloud, serta tata letak adaptif Landscape dan Portrait.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
